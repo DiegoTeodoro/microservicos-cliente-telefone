@@ -1,0 +1,1 @@
+package br.com.diego.telefones.repository; import br.com.diego.telefones.domain.Telefone;import org.springframework.data.jpa.repository.JpaRepository;import java.util.List;public interface TelefoneRepository extends JpaRepository<Telefone,Long>{List<Telefone> findByClienteId(Long clienteId);void deleteByClienteId(Long clienteId);}

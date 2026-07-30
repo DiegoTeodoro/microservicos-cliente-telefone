@@ -1,0 +1,63 @@
+services:
+  mysql-clientes:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: clientes_db
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app123
+    ports: ["3307:3306"]
+    volumes: ["clientes_data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql-telefones:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: telefones_db
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app123
+    ports: ["3308:3306"]
+    volumes: ["telefones_data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  telefone-service:
+    build:
+      context: .
+      dockerfile: telefone-service/Dockerfile
+    environment:
+      DB_URL: jdbc:mysql://mysql-telefones:3306/telefones_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: app
+      DB_PASSWORD: app123
+    ports: ["8082:8082"]
+    depends_on:
+      mysql-telefones:
+        condition: service_healthy
+
+  cliente-service:
+    build:
+      context: .
+      dockerfile: cliente-service/Dockerfile
+    environment:
+      DB_URL: jdbc:mysql://mysql-clientes:3306/clientes_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: app
+      DB_PASSWORD: app123
+      TELEFONE_SERVICE_URL: http://telefone-service:8082
+    ports: ["8081:8081"]
+    depends_on:
+      mysql-clientes:
+        condition: service_healthy
+      telefone-service:
+        condition: service_started
+
+volumes:
+  clientes_data:
+  telefones_data:

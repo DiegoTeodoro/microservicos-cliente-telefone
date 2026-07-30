@@ -1,0 +1,1 @@
+package br.com.diego.telefones.dto;import jakarta.validation.constraints.*;public record TelefoneRequest(Long id,@NotNull Long clienteId,@NotBlank @Pattern(regexp="\\d{10,11}") String numero,@NotBlank String tipo){}
